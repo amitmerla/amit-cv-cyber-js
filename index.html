@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Amit Merla — Browser Security × On-Device AI</title>
+<meta name="description" content="CV of Amit Merla: browser security, AI-agent detection, behavioral biometrics, JS code protection and on-device AI in the browser." />
+<meta name="theme-color" content="#000000" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='700' text-anchor='middle' fill='%2300ff66'%3EA%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="booting">
+
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="cursor-glow" aria-hidden="true"></div>
+
+<!-- ============ BOOT ============ -->
+<section id="boot" aria-label="Intro">
+  <div class="boot-term"><pre id="bootText"></pre><span class="caret"></span></div>
+  <div class="pills" id="pills">
+    <p class="pills-q">Choose how you want to read this CV.</p>
+    <div class="pills-row">
+      <button class="pill red" id="redPill"><span class="capsule"></span><b>Red pill</b><small>The full experience</small></button>
+      <button class="pill blue" id="bluePill"><span class="capsule"></span><b>Blue pill</b><small>Plain recruiter view</small></button>
+    </div>
+  </div>
+  <button class="skip" id="skipBoot">skip ›</button>
+</section>
+
+<!-- ============ NAV ============ -->
+<nav class="nav" id="nav">
+  <a href="#top" class="nav-logo"><span class="g">A</span>MIT<span class="dim">.</span>MERLA</a>
+  <div class="nav-links">
+    <a href="#ai">AI · Browser</a>
+    <a href="#encryption">Encryption</a>
+    <a href="#biometric">Fingerprint</a>
+    <a href="#experience">Experience</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <button class="nav-mode" id="modeToggle" title="Switch red / blue pill">◐</button>
+</nav>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero">
+  <div class="hero-inner">
+    <p class="eyebrow mono" id="heroEyebrow">// identity resolved</p>
+    <h1 class="hero-name" id="heroName" data-text="AMIT MERLA">AMIT MERLA</h1>
+    <p class="hero-title" id="heroTitle"></p>
+    <p class="hero-tag" id="heroTag"></p>
+    <div class="hero-cta">
+      <a href="#ai" class="btn primary magnetic">Enter the browser</a>
+      <a href="#contact" class="btn ghost magnetic">Open a channel</a>
+    </div>
+  </div>
+  <div class="scroll-hint mono"><span></span>scroll</div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section class="stats" id="stats"></section>
+
+<!-- ============ MANIFESTO (scroll-scrubbed words) ============ -->
+<section class="manifesto" id="manifesto">
+  <div class="manifesto-sticky">
+    <p class="manifesto-text" id="manifestoText">The attack surface moved into the browser. Then the AI moved in too. I write the code that lives there — it watches, it defends, and now it thinks, on your device, without a single server.</p>
+  </div>
+</section>
+
+<!-- ============ AI IN THE BROWSER ============ -->
+<section class="chapter" id="ai">
+  <header class="chapter-head reveal">
+    <p class="eyebrow mono">01 / the main event</p>
+    <h2 class="display" id="aiTitle">AI in the browser.</h2>
+    <p class="lede" id="aiLede"></p>
+  </header>
+
+  <!-- live: this page probes YOUR browser -->
+  <div class="ai-live reveal">
+    <div class="panel radar">
+      <div class="panel-head mono"><span class="dot"></span> live scan · <em>your</em> browser</div>
+      <ul id="capList" class="cap-list"></ul>
+      <p class="cap-sum mono" id="capSum">probing…</p>
+    </div>
+
+    <div class="panel oracle">
+      <div class="panel-head mono"><span class="dot"></span> ask the CV · <span id="engineBadge" class="badge">detecting engine…</span></div>
+      <div class="oracle-log" id="oracleLog" aria-live="polite"></div>
+      <div class="oracle-chips" id="oracleChips"></div>
+      <form class="oracle-form" id="oracleForm" autocomplete="off">
+        <span class="prompt mono">›</span>
+        <input id="oracleInput" type="text" placeholder="Ask anything about Amit…" maxlength="300" />
+        <button class="btn primary sm" type="submit">Ask</button>
+      </form>
+      <p class="oracle-note mono" id="oracleNote"></p>
+    </div>
+  </div>
+
+  <div class="pillars reveal" id="pillars"></div>
+
+  <div class="ai-flow reveal" aria-hidden="true">
+    <div class="flow-node">User intent</div><div class="flow-wire"><i></i></div>
+    <div class="flow-node hot">On-device model</div><div class="flow-wire"><i></i></div>
+    <div class="flow-node">WebMCP tools</div><div class="flow-wire"><i></i></div>
+    <div class="flow-node">DOM / page</div><div class="flow-wire"><i></i></div>
+    <div class="flow-node hot">Detector · Forensics</div>
+  </div>
+
+  <div class="proj-grid" id="aiProjects"></div>
+</section>
+
+<!-- ============ FEATURED: ENCRYPTION ============ -->
+<section class="chapter feature" id="encryption">
+  <header class="chapter-head reveal">
+    <p class="eyebrow mono">02 / featured · <span class="g">ai-js-encryption</span></p>
+    <h2 class="display">Polymorphic JS obfuscation.</h2>
+    <p class="lede" id="encLede"></p>
+  </header>
+
+  <div class="layers reveal" id="encLayers"></div>
+
+  <div class="lab reveal">
+    <div class="lab-bar mono">
+      <span class="traffic"><i></i><i></i><i></i></span>
+      <span>obfuscate.js — live in your browser</span>
+      <label class="seed">seed <input type="range" id="seed" min="1" max="999" value="42" /> <b id="seedVal">42</b></label>
+    </div>
+    <div class="lab-body">
+      <div class="code-col">
+        <div class="code-head mono">input.js <span class="dim">readable</span></div>
+        <pre class="code" id="srcCode" contenteditable="true" spellcheck="false"></pre>
+      </div>
+      <div class="code-col">
+        <div class="code-head mono">build.<span id="buildId">0000</span>.js <span class="dim" id="diffInfo"></span></div>
+        <pre class="code out" id="outCode"></pre>
+      </div>
+    </div>
+    <div class="lab-actions">
+      <div class="stages mono" id="stages"></div>
+      <div class="lab-btns">
+        <button class="btn primary sm" id="encRun">Run both</button>
+        <button class="btn ghost sm" id="encTamper">Tamper 1 byte</button>
+      </div>
+    </div>
+    <pre class="console mono" id="encConsole">// press “Run both” — same output, unrecognizable source.</pre>
+  </div>
+</section>
+
+<!-- ============ FEATURED: BEHAVIORAL FINGERPRINT ============ -->
+<section class="chapter feature" id="biometric">
+  <header class="chapter-head reveal">
+    <p class="eyebrow mono">03 / featured · <span class="g">behavioral-fingerprint</span></p>
+    <h2 class="display">You type like nobody else.</h2>
+    <p class="lede" id="bioLede"></p>
+  </header>
+
+  <div class="layers reveal" id="bioLayers"></div>
+
+  <div class="lab bio reveal">
+    <div class="lab-bar mono">
+      <span class="traffic"><i></i><i></i><i></i></span>
+      <span>keystroke-dynamics.js — nothing leaves this tab</span>
+      <span class="bio-step" id="bioStep">step 1 / 2 · enroll</span>
+    </div>
+    <div class="bio-body">
+      <p class="bio-instr">Type <b class="g mono" id="bioPhrase">follow the white rabbit</b> <span id="bioInstr">to enroll your rhythm.</span></p>
+      <div class="bio-input-wrap">
+        <div class="bio-ghost mono" id="bioGhost"></div>
+        <input id="bioInput" class="mono" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the phrase" />
+      </div>
+      <div class="bio-charts">
+        <div><div class="code-head mono">dwell · key hold (ms)</div><svg id="dwellChart" class="chart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg></div>
+        <div><div class="code-head mono">flight · key-to-key (ms)</div><svg id="flightChart" class="chart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg></div>
+      </div>
+      <div class="bio-verdict">
+        <div class="ring" id="bioRing"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="track"/><circle cx="60" cy="60" r="52" class="val" id="bioArc"/></svg><b id="bioScore">—</b></div>
+        <div>
+          <p class="mono dim" id="bioVerdictLabel">waiting for enrollment…</p>
+          <ul class="bio-feats mono" id="bioFeats"></ul>
+          <button class="btn ghost sm" id="bioReset">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXPERIENCE ============ -->
+<section class="chapter" id="experience">
+  <header class="chapter-head reveal">
+    <p class="eyebrow mono">04 / log</p>
+    <h2 class="display">Experience.</h2>
+  </header>
+  <div class="timeline" id="timeline"></div>
+
+  <header class="chapter-head reveal sub">
+    <p class="eyebrow mono">05 / loadout</p>
+    <h2 class="display sm">Skills.</h2>
+  </header>
+  <div class="skills" id="skills"></div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="chapter" id="contact">
+  <header class="chapter-head reveal center">
+    <p class="eyebrow mono">06 / exit</p>
+    <h2 class="display">Let's talk.</h2>
+    <p class="lede">Type <span class="mono g">help</span> — or just <span class="mono g">sudo hire amit</span>.</p>
+  </header>
+  <div class="term reveal" id="term">
+    <div class="lab-bar mono"><span class="traffic"><i></i><i></i><i></i></span><span>amit@zion: ~</span></div>
+    <div class="term-out mono" id="termOut"></div>
+    <form id="termForm" class="term-in mono" autocomplete="off"><span class="g">amit@zion</span>:<span class="b">~</span>$ <input id="termInput" aria-label="Terminal command" spellcheck="false" autocapitalize="off" /></form>
+  </div>
+  <div class="contact-links" id="contactLinks"></div>
+</section>
+
+<footer class="foot mono">
+  <span>© <span id="year"></span> Amit Merla · hand-built HTML + CSS + JS · zero frameworks</span>
+  <span id="webmcpNote"></span>
+</footer>
+</main>
+
+<!-- live agent-detection HUD -->
+<aside class="hud mono" id="hud" title="This page runs a mini AI-agent detector on you">
+  <span class="hud-dot"></span><span id="hudLabel">visitor: scanning</span><b id="hudScore"></b>
+</aside>
+
+<script src="js/data.js"></script>
+<script src="js/rain.js"></script>
+<script src="js/obfuscator.js"></script>
+<script src="js/biometric.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
