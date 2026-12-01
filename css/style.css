@@ -147,8 +147,8 @@ body.ready .nav { transform: translate(-50%, 0); }
 .hero-inner { max-width: 1100px; }
 .eyebrow { color: var(--g); font-size: 13px; letter-spacing: .18em; text-transform: uppercase; margin: 0 0 18px; }
 .hero-name {
-  font-size: clamp(56px, 13vw, 190px); line-height: .9; font-weight: 800; letter-spacing: -0.055em;
-  margin: 0; position: relative;
+  font-size: clamp(40px, 11vw, 168px); line-height: .9; font-weight: 800; letter-spacing: -0.055em;
+  margin: 0; position: relative; white-space: nowrap;
   background: linear-gradient(180deg, #fff 30%, #9fffc4 120%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 0 40px rgba(0,255,102,.18));
