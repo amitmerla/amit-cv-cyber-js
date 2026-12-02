@@ -75,7 +75,7 @@
   $("aiLede").textContent = CV.aiBrowser.lede;
   $("pillars").innerHTML = CV.aiBrowser.pillars.map(p => `<div class="pillar"><h3>${esc(p.k)}</h3><p>${esc(p.d)}</p></div>`).join("");
   $("aiProjects").innerHTML = CV.aiBrowser.projects.map((p, i) => `
-    <article class="proj ${i === 0 ? "big" : ""} reveal">
+    <article class="proj ${p.big ? "big" : ""} reveal">
       <span class="proj-tag">${esc(p.tag)}</span>
       <h3>${esc(p.name)}</h3>
       <p>${esc(p.d)}</p>

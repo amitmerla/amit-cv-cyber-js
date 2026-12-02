@@ -37,7 +37,10 @@ window.CV = {
     projects: [
       { name: "AI Agent Detection Lab", tag: "Detection · Security",
         d: "Detects and attributes AI agents operating a page — Claude in Chrome, Gemini auto-browse, Atlas, Comet, Manus, Puppeteer, Playwright. ~25 signals over the full pointer sequence fused with a noisy-OR score, honeypots, stack attribution and an on-device Prompt-API analyst that writes the forensic report.",
-        stack: ["Prompt API", "WebMCP", "MV3", "Forensics"] },
+        stack: ["Prompt API", "WebMCP", "MV3", "Forensics"], big: true },
+      { name: "AI Readiness", tag: "New · Agent-readiness + LLM red-team", big: true,
+        d: "A Chrome extension that scores how ready any page is for AI agents, crawlers and assistants — 9 weighted categories from WebMCP tools, AI-crawler access and the accessibility tree to content quality for LLMs. A Gemini Nano assistant answers on-device over local RAG, and an overlay marks the key elements on the page. Its Defence tab red-teams the site's own chatbot against the OWASP Top 10 for LLMs (prompt injection, jailbreak, system-prompt extraction, PII social engineering) and fingerprints the model provider. Active probes only run after per-origin authorization.",
+        stack: ["Prompt API", "WebMCP", "OWASP LLM Top 10", "MV3", "IndexedDB"] },
       { name: "AI Capacity Lab — Nano vs Gemma 4", tag: "Scale · Benchmarking",
         d: "A scale-testing harness for AI in production: the same workloads run against Gemini Nano inside the browser and Google Gemma 4 on a server. Ramps concurrency, measures responses/sec, p95 latency, time-to-first-token, CPU/RAM and answer accuracy, and finds the stable operating point for each runtime.",
         stack: ["Gemini Nano", "Gemma 4", "Node.js", "Puppeteer", "Load testing"] },
@@ -160,7 +163,7 @@ window.CV = {
   ],
 
   skills: {
-    "Browser security": ["Bot & AI-agent detection", "Behavioral biometrics · UEBA", "Fingerprinting", "JS obfuscation & anti-tamper", "Browser security APIs", "Extension forensics", "Payments-portal integration"],
+    "Browser security": ["LLM red-teaming · OWASP LLM Top 10", "Bot & AI-agent detection", "Behavioral biometrics · UEBA", "Fingerprinting", "JS obfuscation & anti-tamper", "Browser security APIs", "Extension forensics", "Payments-portal integration"],
     "AI in the browser": ["Chrome Prompt API · Gemini Nano", "On-device AI", "WebMCP", "WebLLM · WebGPU", "TensorFlow.js", "Tool calling · agent loops", "AI load & capacity testing"],
     "Backend": ["Node.js", "Gemma 4 · Ollama", "RAG · embeddings", "MCP servers & clients", "OpenAI-compatible APIs", "Puppeteer", "MEAN stack · .NET"],
     "Platform": ["Vanilla JavaScript", "Browser internals: DOM, CSSOM, networking", "Web performance", "React · Angular · Web Components", "Chrome MV3 extensions", "Web Workers"],
