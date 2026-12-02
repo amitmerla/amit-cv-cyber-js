@@ -161,6 +161,12 @@ body.ready .nav { transform: translate(-50%, 0); }
 .hero-name.glitch::before { color: var(--red); transform: translate(-3px, 0); clip-path: inset(10% 0 60% 0); opacity: .7; }
 .hero-name.glitch::after { color: #33d1ff; transform: translate(3px, 0); clip-path: inset(55% 0 15% 0); opacity: .7; }
 .hero-title { font-size: clamp(20px, 3vw, 34px); font-weight: 600; margin: 28px 0 10px; letter-spacing: -0.02em; min-height: 1.3em; }
+.hero-title { opacity: 0; }
+.hero-title.typing { opacity: 1; animation: typeReveal 1.6s steps(44, end) both; }
+@keyframes typeReveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.hero-tag { opacity: 0; transition: opacity 1.2s var(--ease) 1.2s; }
+.hero-tag.in { opacity: 1; }
+body.plain .hero-title, body.plain .hero-tag { opacity: 1; animation: none; }
 .hero-tag { font-size: clamp(17px, 2vw, 21px); color: var(--text-2); max-width: 680px; margin: 0 auto; font-weight: 300; }
 .hero-cta { display: flex; gap: 14px; justify-content: center; margin-top: 44px; flex-wrap: wrap; }
 .scroll-hint { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--text-3); letter-spacing: .3em; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -378,6 +384,20 @@ body.ready .hud { opacity: 1; transform: none; }
 .hud.agent { border-color: rgba(255,45,61,.5); color: #ffb3b9; }
 .hud b { color: var(--g); font-weight: 500; }
 .hud.agent b { color: var(--red); }
+
+/* ---------- chat launcher ---------- */
+.chat-launcher {
+  position: fixed; right: 16px; bottom: 16px; z-index: 45; display: flex; align-items: center; gap: 10px;
+  padding: 11px 18px; border-radius: 99px; font-size: 14px; font-weight: 600; color: #001a09;
+  background: var(--g); border: none; box-shadow: 0 0 30px rgba(0,255,102,.45);
+  opacity: 0; transform: translateY(20px); transition: opacity .8s var(--ease), transform .8s var(--ease), box-shadow .3s;
+}
+.chat-launcher .hud-dot { background: #001a09; box-shadow: none; animation: pulse 1.8s infinite; }
+body.ready .chat-launcher { opacity: 1; transform: none; }
+.chat-launcher:hover { box-shadow: 0 0 50px rgba(0,255,102,.75); transform: translateY(-2px); }
+body.plain .chat-launcher { color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.15); }
+body.plain .chat-launcher .hud-dot { background: #fff; }
+@media print { .chat-launcher { display: none !important; } }
 
 /* ---------- toast (sudo hire) ---------- */
 .flash { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; pointer-events: none; background: rgba(0,0,0,.7); animation: fadeOut 3.4s var(--ease) forwards; }

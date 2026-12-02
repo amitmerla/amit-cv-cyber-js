@@ -21,10 +21,12 @@
     CV.aiBrowser.projects.forEach(p => f.push({ t: `${p.name} (${p.tag}) — ${p.d}`, k: `project ai ${p.name} ${p.tag} ${p.stack.join(" ")}` }));
     CV.featured.forEach(p => f.push({ t: `${p.name} — ${p.sub} ${p.d}`, k: `project security cyber featured ${p.name} ${p.title} ` + p.layers.map(l => l[0]).join(" ") }));
     Object.entries(CV.skills).forEach(([g, s]) => f.push({ t: `${g}: ${s.join(", ")}.`, k: `skills stack tools ${g}` }));
+    f.push({ t: `To contact Amit, use the Contact section at the bottom of this page — LinkedIn, email and blog links are there.`, k: "contact reach email phone linkedin hire talk connect" });
     f.push({ t: `Why hire him: he ships security code that runs inside real customers' browsers at enterprise scale, and he was early to on-device AI — agent detection, behavioral biometrics, code protection, all running locally.`, k: "why hire fit value strength cyber security team" });
     return f;
   }
   const FACTS = buildFacts();
+  window.ChatGuard.setCorpus(FACTS.map(f => f.t + " " + f.k).join(" ") + " " + JSON.stringify(CV));
   const tok = s => s.toLowerCase().match(/[a-z0-9+#.-]{2,}/g) || [];
   const STOP = new Set("the a an and or of to in on for is are was what who how does do did his he him with about tell me can you your it this that".split(" "));
 
@@ -36,7 +38,7 @@
       qt.forEach(w => { words.forEach(x => { if (x === w) s += 2; else if (x.startsWith(w) || w.startsWith(x)) s += 0.6; }); });
       return { f, s: s / Math.sqrt(words.length) };
     }).sort((a, b) => b.s - a.s);
-    return scored[0].s < 0.15 ? [FACTS[0], FACTS[FACTS.length - 1]] : scored.slice(0, n).map(x => x.f);
+    return scored[0].s < 0.15 ? [] : scored.slice(0, n).map(x => x.f);
   }
 
   /* ---------- capability scan ---------- */
@@ -78,8 +80,8 @@
   }
 
   /* ---------- engines ---------- */
-  let engine = null;
-  const SYSTEM = `You are the interactive CV of ${CV.name}, embedded in his personal site and running fully on the visitor's device. Answer recruiters' questions about him in 2–4 short, confident sentences, in third person. Use ONLY these facts; if something isn't covered, say so and suggest contacting him.\n\nFACTS:\n` + FACTS.map(f => "- " + f.t).join("\n");
+  let engine = { name: "local-rag" };   // upgraded to Gemini Nano in initEngine() when available
+  const SYSTEM = `You are the interactive CV of ${CV.name}, embedded in his personal site and running fully on the visitor's device. Answer recruiters' questions about him in 2–4 short, confident sentences, in third person. Use ONLY these facts; if something isn't covered, say so and suggest contacting him.\n\nFACTS:\n` + FACTS.map(f => "- " + f.t).join("\n") + "\n" + window.ChatGuard.SYSTEM_RULES;
 
   async function initEngine() {
     const LM = self.LanguageModel || self.ai?.languageModel;
@@ -115,7 +117,8 @@
       } catch (e) { /* fallback below */ }
     }
     const hits = retrieve(q);
-    const text = hits.map(h => h.t).join("\n\n");
+    const text = hits.length ? hits.map(h => h.t).join("\n\n")
+      : "I don't have any information about that in Amit's CV, and I won't make it up. Try asking about his experience, projects, skills or education.";
     for (const w of text.split(/(\s+)/)) { yield w; await new Promise(r => setTimeout(r, 14)); }
   }
 
@@ -124,17 +127,32 @@
   function add(cls, text) {
     const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
   }
-  let busy = false;
-  async function ask(q) {
-    q = q.trim(); if (!q || busy) return;
-    busy = true; add("user", q);
-    const bot = add("bot typing", "");
-    const t0 = performance.now(); let n = 0;
-    for await (const part of answer(q)) { bot.textContent += part; n += part.length; log.scrollTop = log.scrollHeight; }
-    bot.classList.remove("typing");
+  let busy = false, busySince = 0;
+  const G = window.ChatGuard;
+  function stamp(bot, label, t0) {
     const meta = document.createElement("span"); meta.className = "meta";
-    meta.textContent = `${engine.name} · ${((performance.now() - t0) / 1000).toFixed(1)}s · 0 bytes sent`;
+    meta.textContent = `${label} · ${((performance.now() - t0) / 1000).toFixed(1)}s · 0 bytes sent`;
     bot.appendChild(meta);
+  }
+  async function ask(raw) {
+    raw = String(raw || "").trim(); if (!raw) return;
+    const t0 = performance.now();
+    add("user", raw.slice(0, 500));
+    if (busy && performance.now() - busySince > 30000) busy = false;   // never lock the chat on a hung stream
+    if (busy) { const b = add("bot", G.BUSY_REPLY); stamp(b, "guard", t0); return; }
+    const v = G.check(raw);
+    if (v.block) {                                   // policy answer — no model involved
+      const b = add("bot", v.reply); stamp(b, `guard · ${v.owasp || "LLM10"}`, t0); return;
+    }
+    busy = true; busySince = performance.now();
+    const bot = add("bot typing", "");
+    let acc = "";
+    try {
+      for await (const part of answer(v.q)) { acc += part; bot.textContent = G.filter(acc); log.scrollTop = log.scrollHeight; }
+    } catch { bot.textContent = "Something went wrong on my side — please try again."; }
+    if (!acc.trim()) bot.textContent = "I don't have an answer for that. Try asking about Amit's experience, projects or skills.";
+    bot.classList.remove("typing");
+    stamp(bot, engine.name, t0);
     busy = false;
     window.Rain?.burst(2);
   }
@@ -146,15 +164,35 @@
 
   /* ---------- WebMCP: let browser agents read the CV via declared tools ---------- */
   function webmcp() {
-    const mc = navigator.modelContext; if (!mc) return;
+    const surfaces = [document.modelContext, navigator.modelContext].filter(Boolean);
+    if (!surfaces.length) return;
+    const text = t => ({ content: [{ type: "text", text: t }], structuredContent: { text: t } });
+    const out = { type: "object", properties: { text: { type: "string" } } };
+    const ro = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
     const tools = [
-      { name: "get_cv_summary", description: `Get a summary of ${CV.name}'s CV`, inputSchema: { type: "object", properties: {} }, execute: async () => ({ content: [{ type: "text", text: FACTS.slice(0, 3).map(f => f.t).join("\n") }] }) },
-      { name: "search_cv", description: "Search the CV for a topic", inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] }, execute: async ({ query }) => ({ content: [{ type: "text", text: retrieve(query, 3).map(f => f.t).join("\n") }] }) },
+      { name: "get_cv_summary", title: "Get CV summary",
+        description: `Returns a short professional summary of ${CV.name}: role, focus areas and education.`,
+        inputSchema: { type: "object", properties: {}, additionalProperties: false }, outputSchema: out, annotations: ro,
+        execute: async () => text(FACTS.slice(0, 3).map(f => f.t).join("\n")) },
+      { name: "search_cv", title: "Search the CV",
+        description: `Searches ${CV.name}'s CV (experience, projects, skills, education) and returns the most relevant entries.`,
+        inputSchema: { type: "object", properties: { query: { type: "string", description: "Topic to search for, e.g. 'AI agent detection' or 'Node.js'", maxLength: 200 } }, required: ["query"], additionalProperties: false },
+        outputSchema: out, annotations: ro,
+        execute: async ({ query } = {}) => {
+          const v = window.ChatGuard.check(query);
+          if (v.block) return text(v.reply);
+          const hits = retrieve(v.q, 3);
+          return text(hits.length ? window.ChatGuard.filter(hits.map(f => f.t).join("\n")) : "No matching entries in the CV.");
+        } },
     ];
-    try {
-      if (mc.provideContext) mc.provideContext({ tools }); else tools.forEach(t => mc.registerTool?.(t));
-      $("webmcpNote").textContent = "WebMCP: 2 tools exposed to your browser agent";
-    } catch { /* ignore */ }
+    let ok = 0;
+    for (const mc of surfaces) {
+      try {
+        if (mc.registerTool) { tools.forEach(t => mc.registerTool(t)); ok++; }
+        else if (mc.provideContext) { mc.provideContext({ tools }); ok++; }
+      } catch { /* ignore */ }
+    }
+    if (ok) $("webmcpNote").textContent = `WebMCP: ${tools.length} read-only tools exposed to browser agents`;
   }
 
   window.AIBrowser = {

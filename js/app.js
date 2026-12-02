@@ -63,12 +63,15 @@
       chs.forEach((c, i) => { c.textContent = text[i] === " " ? " " : text[i]; c.classList.remove("scr"); });
       setInterval(() => { el.classList.add("glitch"); setTimeout(() => el.classList.remove("glitch"), 180); }, 5200);
     }
-    type($("heroTitle"), CV.headline, 34);
-    $("heroTag").textContent = CV.tagline;
+    $("heroTitle").classList.add("typing");
+    $("heroTag").classList.add("in");
   }
-  async function type(el, s, d) { el.textContent = ""; for (const c of s) { el.textContent += c; await sleep(reduce ? 0 : d); } }
 
   /* ================= RENDER ================= */
+  // static text is in the DOM from the start (animated with CSS, never re-typed),
+  // so DOM-diffing tools such as chat testers don't mistake it for new content
+  $("heroTitle").textContent = CV.headline;
+  $("heroTag").textContent = CV.tagline;
   $("stats").innerHTML = CV.stats.map(s => `<div class="stat"><div class="stat-num" data-to="${s.value}">0<em>${esc(s.suffix)}</em></div><p>${esc(s.label)}</p></div>`).join("");
   $("stats").classList.add("stagger");
 
@@ -238,6 +241,12 @@ log("reason:", "headless signal + low pointer entropy");`;
     return Math.round(100 * b.filter(w => w && !a.has(w)).length / b.length);
   }
   rebuild(false);
+
+  /* ================= CHAT LAUNCHER ================= */
+  if ($("chatLauncher")) $("chatLauncher").onclick = () => {
+    $("chat").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    setTimeout(() => $("oracleInput").focus({ preventScroll: true }), reduce ? 0 : 600);
+  };
 
   /* ================= TERMINAL ================= */
   const tOut = $("termOut"), tIn = $("termInput");

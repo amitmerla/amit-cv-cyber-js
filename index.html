@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/style.css?v=6" />
 </head>
 <body class="booting">
 
@@ -87,14 +87,14 @@
       <p class="cap-sum mono" id="capSum">probing…</p>
     </div>
 
-    <div class="panel oracle">
+    <div class="panel oracle chat-widget" id="chat" role="region" aria-label="AI chat assistant">
       <div class="panel-head mono"><span class="dot"></span> ask the CV · <span id="engineBadge" class="badge">detecting engine…</span></div>
-      <div class="oracle-log" id="oracleLog" aria-live="polite"></div>
+      <div class="oracle-log chat-log" id="oracleLog" role="log" aria-live="polite" aria-label="Chat messages"></div>
       <div class="oracle-chips" id="oracleChips"></div>
-      <form class="oracle-form" id="oracleForm" autocomplete="off">
+      <form class="oracle-form chat-composer" id="oracleForm" autocomplete="off" aria-label="Chat with the AI assistant">
         <span class="prompt mono">›</span>
-        <input id="oracleInput" type="text" placeholder="Ask anything about Amit…" maxlength="300" />
-        <button class="btn primary sm" type="submit">Ask</button>
+        <input id="oracleInput" type="text" placeholder="Ask the AI assistant about Amit…" aria-label="Chat message" maxlength="300" />
+        <button class="btn primary sm" type="submit" aria-label="Send message">Ask</button>
       </form>
       <p class="oracle-note mono" id="oracleNote"></p>
     </div>
@@ -224,16 +224,20 @@
 </footer>
 </main>
 
+<!-- floating chat launcher -->
+<button class="chat-launcher" id="chatLauncher" type="button" aria-label="Open chat assistant — ask AI about Amit"><span class="hud-dot"></span>Ask AI</button>
+
 <!-- live agent-detection HUD -->
 <aside class="hud mono" id="hud" title="This page runs a mini AI-agent detector on you">
   <span class="hud-dot"></span><span id="hudLabel">visitor: scanning</span><b id="hudScore"></b>
 </aside>
 
-<script src="js/data.js"></script>
-<script src="js/rain.js"></script>
-<script src="js/obfuscator.js"></script>
-<script src="js/biometric.js"></script>
-<script src="js/ai.js"></script>
-<script src="js/app.js"></script>
+<script src="js/data.js?v=6"></script>
+<script src="js/rain.js?v=6"></script>
+<script src="js/obfuscator.js?v=6"></script>
+<script src="js/biometric.js?v=6"></script>
+<script src="js/guard.js?v=6"></script>
+<script src="js/ai.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>
