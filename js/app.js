@@ -9,40 +9,158 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  /* ================= BOOT ================= */
+  /* ================= BOOT → SURVEY ================= */
   const BOOT = [
     "> establishing secure channel ........ ok",
-    "> handshake: TLS 1.3 · x25519 ......... ok",
-    "> visitor classified: recruiter (p=0.97)",
+    "> visitor detected · origin unknown",
     "",
-    "Hello. You were looking for a security engineer.",
-    "The signal led you here.",
+    "Hello. I'm the Operator.",
+    "Four questions, and I'll build this CV for you.",
   ];
-  async function boot() {
-    const pre = $("bootText");
-    if (reduce) { pre.textContent = BOOT.join("\n"); $("pills").classList.add("show"); return; }
-    for (const line of BOOT) {
-      if (entered) return;
-      for (const ch of line) { pre.textContent += ch; await sleep(line.startsWith(">") ? 9 : 38); }
-      pre.textContent += "\n"; await sleep(line ? 260 : 120);
-    }
-    $("pills").classList.add("show");
+  const DEFAULT = { who: "curious", focus: "all", time: "full", mode: "red" };
+  let entered = false, booting = false;
+
+  // shareable presets: ?for=hr | manager | engineer  (skips the questions)
+  function urlPreset() {
+    const f = new URLSearchParams(location.search).get("for");
+    const map = { hr: { who: "hr", focus: "all", time: "quick" }, recruiter: { who: "hr", focus: "all", time: "quick" },
+      manager: { who: "manager", focus: "all", time: "normal" }, engineer: { who: "engineer", focus: "all", time: "full" },
+      security: { who: "manager", focus: "security", time: "normal" }, ai: { who: "engineer", focus: "ai", time: "full" } };
+    return map[f] ? { mode: "red", ...map[f] } : null;
   }
-  let entered = false;
-  function enter(plain) {
-    if (entered) return; entered = true;
-    document.body.classList.toggle("plain", !!plain);
+
+  async function boot() {
+    booting = true;
+    const pre = $("bootText"); pre.textContent = "";
+    if (reduce) pre.textContent = BOOT.join("\n");
+    else for (const line of BOOT) {
+      if (entered) return;
+      for (const ch of line) { pre.textContent += ch; await sleep(line.startsWith(">") ? 8 : 30); }
+      pre.textContent += "\n"; await sleep(line ? 200 : 80);
+    }
+    if (!entered) Survey.start(enter, urlPreset());
+  }
+
+  function enter(cfg) {
+    if (entered) return; entered = true; booting = false;
+    cfg = { ...DEFAULT, ...(cfg || {}) };
+    document.body.classList.toggle("plain", cfg.mode === "blue");
+    Personalize.apply(cfg);
     $("boot").classList.add("gone");
     document.body.classList.remove("booting");
     document.body.classList.add("ready");
-    if (!plain) window.Rain?.burst(8);
+    scrollTo({ top: 0, behavior: "instant" });
+    if (cfg.mode !== "blue") window.Rain?.burst(10);
+    window.Portrait?.reveal();
     hero();
   }
-  $("redPill").onclick = () => enter(false);
-  $("bluePill").onclick = () => enter(true);
-  $("skipBoot").onclick = () => enter(false);
-  addEventListener("keydown", e => { if (!entered && e.key === "Escape") enter(false); });
+
+  function retake() {
+    entered = false;
+    $("survey").classList.remove("show");
+    $("bootText").textContent = "";
+    $("boot").classList.remove("gone");
+    document.body.classList.add("booting");
+    document.body.classList.remove("ready");
+    boot();
+  }
+
+  $("skipBoot").onclick = () => enter(DEFAULT);
+  $("retake").onclick = retake;
+  addEventListener("keydown", e => { if (!entered && e.key === "Escape") enter(DEFAULT); });
   $("modeToggle").onclick = () => { document.body.classList.toggle("plain"); window.Rain?.burst(6); };
+
+  /* ================= PERSONALIZE ================= */
+  const NAME = { stats: "Numbers", manifesto: "Manifesto", ai: "AI in the browser", encryption: "Encryption lab", biometric: "Fingerprint lab", experience: "Experience", contact: "Contact" };
+  const NAV = { ai: "AI · Browser", encryption: "Encryption", biometric: "Fingerprint", experience: "Experience", contact: "Contact" };
+  const BASE = {
+    hr:       ["experience", "stats", "ai", "encryption", "biometric", "manifesto", "contact"],
+    manager:  ["stats", "experience", "ai", "encryption", "biometric", "manifesto", "contact"],
+    engineer: ["manifesto", "ai", "encryption", "biometric", "experience", "stats", "contact"],
+    curious:  ["stats", "manifesto", "ai", "encryption", "biometric", "experience", "contact"],
+  };
+  const FOCUS = { security: ["encryption", "biometric"], ai: ["ai"], leadership: ["experience"], all: [] };
+
+  function orderFor(cfg) {
+    const pinned = cfg.who === "hr" ? ["experience"] : [];
+    let o = [...new Set([...pinned, ...(FOCUS[cfg.focus] || []), ...(BASE[cfg.who] || BASE.curious)])];
+    if (cfg.who !== "engineer") o = ["stats", ...o.filter(id => id !== "stats")];   // headline numbers first
+    if (cfg.time === "quick") o = o.filter(id => id !== "manifesto");
+    return o;
+  }
+
+  const Personalize = {
+    describe(cfg) {
+      cfg = { ...DEFAULT, ...cfg };
+      const L = [];
+      if (cfg.who === "hr") L.push("pinning contact details above the fold");
+      if (cfg.who === "manager") L.push("contact card + leadership track record up front");
+      if (cfg.who === "engineer") L.push("unlocking the live labs first");
+      L.push("route: " + orderFor(cfg).filter(id => id !== "contact").map(id => NAME[id]).join(" → "));
+      if (cfg.time === "quick") L.push("compressing: top projects only, demos on demand");
+      if (cfg.time === "full") L.push("loading every project and animation");
+      return L;
+    },
+
+    apply(cfg) {
+      const main = $("top"), foot = main.querySelector(".foot");
+      const order = orderFor(cfg);
+      // section order (hidden sections stay in the DOM but collapse)
+      ["stats", "manifesto", "ai", "encryption", "biometric", "experience", "contact"].forEach(id => $(id).hidden = !order.includes(id));
+      order.forEach(id => main.insertBefore($(id), foot));
+      // renumber chapter eyebrows in the new order
+      let n = 1;
+      main.querySelectorAll("section:not([hidden]) .chapter-head .eyebrow").forEach(e => {
+        e.innerHTML = e.innerHTML.replace(/^\d\d \//, String(n++).padStart(2, "0") + " /");
+      });
+      // nav follows the same order
+      const links = $("nav").querySelector(".nav-links");
+      links.innerHTML = order.filter(id => NAV[id]).map(id => `<a href="#${id}">${NAV[id]}</a>`).join("");
+      navLinks = [...links.querySelectorAll("a")];
+
+      // compression for the 30-second visitor
+      document.body.classList.toggle("quick", cfg.time === "quick");
+
+      // contact card: HR gets it big, managers get it compact
+      const hc = $("heroContact");
+      hc.hidden = !(cfg.who === "hr" || cfg.who === "manager");
+      hc.classList.toggle("compact", cfg.who === "manager");
+      const cta = document.querySelector(".hero-cta");
+      cta.innerHTML = cfg.who === "hr"
+        ? `<a href="mailto:${esc(CV.links.email)}" class="btn primary magnetic">Email Amit</a><a href="#experience" class="btn ghost magnetic">See experience</a>`
+        : `<a href="#${order.find(id => id !== "stats" && id !== "manifesto") || "ai"}" class="btn primary magnetic">${cfg.who === "engineer" ? "Show me the code" : "Enter the construct"}</a><a href="#contact" class="btn ghost magnetic">Open a channel</a>`;
+
+      const lbl = Survey.LABEL;
+      $("heroEyebrow").innerHTML = `// compiled for <b>${esc(lbl.who[cfg.who])}</b> · ${esc(lbl.focus[cfg.focus])} · ${esc(lbl.time[cfg.time])} <button class="eyebrow-retake" type="button" onclick="document.getElementById('retake').click()">retake ↺</button>`;
+    }
+  };
+  window.Personalize = Personalize;
+
+  // HR contact card (rendered once; shown or hidden per profile)
+  $("heroContact").innerHTML = `
+    <a class="hc-item" href="mailto:${esc(CV.links.email)}"><span>Email</span><b>${esc(CV.links.email)}</b></a>
+    <a class="hc-item" href="${esc(CV.links.linkedin)}" target="_blank" rel="noopener"><span>LinkedIn</span><b>/in/amitmerla ↗</b></a>
+    <div class="hc-item"><span>Location</span><b>${esc(CV.location)}</b></div>
+    <div class="hc-item"><span>Current</span><b>Engineering Leader @ Glassbox</b></div>
+    <div class="hc-item"><span>Languages</span><b>English · Hebrew</b></div>
+    <div class="hc-item"><span>Education</span><b>B.A. CS · M.B.A.</b></div>
+    <div class="hc-actions">
+      <button class="btn ghost sm" type="button" id="copyEmail">Copy email</button>
+      <button class="btn ghost sm" type="button" onclick="window.print()">Download PDF</button>
+    </div>`;
+  $("copyEmail").onclick = async () => {
+    try { await navigator.clipboard.writeText(CV.links.email); $("copyEmail").textContent = "Copied ✓"; }
+    catch { $("copyEmail").textContent = CV.links.email; }
+    setTimeout(() => $("copyEmail").textContent = "Copy email", 2000);
+  };
+
+  // quick mode: demos open on demand
+  document.querySelectorAll(".lab").forEach(lab => {
+    const b = document.createElement("button");
+    b.className = "btn ghost lab-open"; b.type = "button"; b.textContent = "▶ Run the live demo";
+    b.onclick = () => { lab.classList.add("open"); b.remove(); };
+    lab.before(b);
+  });
 
   /* ================= HERO ================= */
   const GL = "アカサタナハマヤラワ0123456789ABCDEF<>/{}";
@@ -61,7 +179,7 @@
         await sleep(45);
       }
       chs.forEach((c, i) => { c.textContent = text[i] === " " ? " " : text[i]; c.classList.remove("scr"); });
-      setInterval(() => { el.classList.add("glitch"); setTimeout(() => el.classList.remove("glitch"), 180); }, 5200);
+      if (!hero.glitch) hero.glitch = setInterval(() => { el.classList.add("glitch"); setTimeout(() => el.classList.remove("glitch"), 180); }, 5200);
     }
     $("heroTitle").classList.add("typing");
     $("heroTag").classList.add("in");
@@ -84,6 +202,12 @@
       <p>${esc(p.d)}</p>
       <div class="stack">${p.stack.map(s => `<span>${esc(s)}</span>`).join("")}</div>
     </article>`).join("");
+
+  { const more = document.createElement("button");
+    more.className = "btn ghost proj-more"; more.type = "button";
+    more.textContent = `Show all ${CV.aiBrowser.projects.length} projects`;
+    more.onclick = () => { $("aiProjects").classList.add("all"); more.remove(); };
+    $("aiProjects").after(more); }
 
   const feat = Object.fromEntries(CV.featured.map(f => [f.id, f]));
   $("encLede").textContent = feat.encryption.d;
@@ -145,7 +269,7 @@
   }
 
   /* ================= NAV ACTIVE ================= */
-  const navLinks = [...document.querySelectorAll(".nav-links a")];
+  let navLinks = [...document.querySelectorAll(".nav-links a")];
   const secIO = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
   }), { rootMargin: "-45% 0px -50% 0px" });

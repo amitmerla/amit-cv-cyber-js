@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/style.css?v=6" />
+<link rel="stylesheet" href="css/style.css?v=12" />
 </head>
 <body class="booting">
 
@@ -21,14 +21,26 @@
 <!-- ============ BOOT ============ -->
 <section id="boot" aria-label="Intro">
   <div class="boot-term"><pre id="bootText"></pre><span class="caret"></span></div>
-  <div class="pills" id="pills">
-    <p class="pills-q">Choose how you want to read this CV.</p>
-    <div class="pills-row">
-      <button class="pill red" id="redPill"><span class="capsule"></span><b>Red pill</b><small>The full experience</small></button>
-      <button class="pill blue" id="bluePill"><span class="capsule"></span><b>Blue pill</b><small>Plain recruiter view</small></button>
+  <div class="survey" id="survey">
+    <div class="sv-card" id="svCard">
+      <div class="sv-top mono">
+        <span class="sv-op"><span class="dot"></span>operator</span>
+        <div class="sv-prog" id="svProg"></div>
+        <span id="svCount">01 / 04</span>
+      </div>
+      <p class="sv-sub mono" id="svSub"></p>
+      <h2 class="sv-q" id="svQ"></h2>
+      <div class="sv-opts" id="svOpts"></div>
+      <pre class="sv-log mono" id="svLog"></pre>
+      <div class="sv-barwrap"><div class="sv-bar" id="svBar"></div></div>
+      <div class="sv-foot mono">
+        <button id="svBack" class="sv-link" type="button" hidden>‹ back</button>
+        <button id="svLast" class="sv-link" type="button" hidden>↺ use my last answers</button>
+        <span class="dim sv-keys">keys 1–4 · ← back</span>
+      </div>
     </div>
   </div>
-  <button class="skip" id="skipBoot">skip ›</button>
+  <button class="skip" id="skipBoot">skip · show me everything ›</button>
 </section>
 
 <!-- ============ NAV ============ -->
@@ -41,7 +53,8 @@
     <a href="#experience">Experience</a>
     <a href="#contact">Contact</a>
   </div>
-  <button class="nav-mode" id="modeToggle" title="Switch red / blue pill">◐</button>
+  <button class="nav-mode" id="retake" title="Retake the survey" aria-label="Retake the survey">↺</button>
+  <button class="nav-mode" id="modeToggle" title="Switch red / blue pill" aria-label="Switch red / blue pill">◐</button>
 </nav>
 
 <main id="top">
@@ -49,10 +62,16 @@
 <!-- ============ HERO ============ -->
 <section class="hero" id="hero">
   <div class="hero-inner">
+    <figure class="portrait" id="portrait">
+      <canvas id="portraitCanvas" aria-hidden="true"></canvas>
+      <img id="portraitImg" src="assets/amit.jpg?v=12" alt="Portrait of Amit Merla" width="760" height="760" decoding="async" />
+      <figcaption class="portrait-tag mono"><span class="dot"></span>subject identified · match 99.7%</figcaption>
+    </figure>
     <p class="eyebrow mono" id="heroEyebrow">// identity resolved</p>
     <h1 class="hero-name" id="heroName" data-text="AMIT MERLA">AMIT MERLA</h1>
     <p class="hero-title" id="heroTitle"></p>
     <p class="hero-tag" id="heroTag"></p>
+    <div class="hero-contact" id="heroContact" hidden></div>
     <div class="hero-cta">
       <a href="#ai" class="btn primary magnetic">Enter the browser</a>
       <a href="#contact" class="btn ghost magnetic">Open a channel</a>
@@ -74,7 +93,7 @@
 <!-- ============ AI IN THE BROWSER ============ -->
 <section class="chapter" id="ai">
   <header class="chapter-head reveal">
-    <p class="eyebrow mono">01 / the main event</p>
+    <p class="eyebrow mono">01 / ai · on-device</p>
     <h2 class="display" id="aiTitle">AI in the browser.</h2>
     <p class="lede" id="aiLede"></p>
   </header>
@@ -232,12 +251,14 @@
   <span class="hud-dot"></span><span id="hudLabel">visitor: scanning</span><b id="hudScore"></b>
 </aside>
 
-<script src="js/data.js?v=6"></script>
-<script src="js/rain.js?v=6"></script>
-<script src="js/obfuscator.js?v=6"></script>
-<script src="js/biometric.js?v=6"></script>
-<script src="js/guard.js?v=6"></script>
-<script src="js/ai.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/data.js?v=12"></script>
+<script src="js/rain.js?v=12"></script>
+<script src="js/obfuscator.js?v=12"></script>
+<script src="js/biometric.js?v=12"></script>
+<script src="js/guard.js?v=12"></script>
+<script src="js/portrait.js?v=12"></script>
+<script src="js/survey.js?v=12"></script>
+<script src="js/ai.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
 </body>
 </html>
